@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Word Ordering Exercise</title>
+
+<style>
+body {
+    background-color: #003366; /* biru tua */
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+.container {
+    width: 700px;
+    margin: auto;
+    background-color: #87CEFA; /* biru muda */
+    padding: 20px;
+    border-radius: 10px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.words {
+    margin: 15px 0;
+}
+
+.word {
+    display: inline-block;
+    background: white;
+    color: black;
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 5px;
+    cursor: grab;
+}
+
+textarea {
+    width: 100%;
+    height: 60px;
+    background-color: white;
+    font-size: 16px;
+    padding: 10px;
+}
+
+.buttons {
+    margin-top: 15px;
+    text-align: center;
+}
+
+button {
+    padding: 8px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.feedback {
+    margin-top: 10px;
+    font-weight: bold;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 id="questionTitle">Sentence 1</h2>
+
+    <div class="words" id="wordsContainer"></div>
+
+    <textarea id="answer" ondrop="drop(event)" ondragover="allowDrop(event)"></textarea>
+
+    <div class="buttons">
+        <button onclick="checkAnswer()">Hasil</button>
+        <button onclick="resetQuestion()">Reset</button><br>
+        <button onclick="prevQuestion()">Previous</button>
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+</div>
+
+<script>
+const questions = [
+    {
+        words: ["I", "am", "going", "to", "the", "market"],
+        answer: "I am going to the market"
+    },
+    {
+        words: ["I", "will", "go", "to", "the", "mountain"],
+        answer: "I will go to the mountain"
+    },
+    {
+        words: ["I", "will", "play", "football", "tomorrow"],
+        answer: "I will play football tomorrow"
+    },
+    {
+        words: ["I", "am", "speaking", "english"],
+        answer: "I am speaking english"
+    },
+    {
+        words: ["I", "went", "to", "the", "zoo", "yesterday"],
+        answer: "I went to the zoo yesterday"
+    }
+];
+
+let currentIndex = 0;
+
+function shuffle(array) {
+    return array.sort(() => Math.random() - 0.5);
+}
+
+function loadQuestion() {
+    document.getElementById("answer").value = "";
+    document.getElementById("feedback").innerHTML = "";
+    document.getElementById("questionTitle").innerText = "Sentence " + (currentIndex + 1);
+
+    const container = document.getElementById("wordsContainer");
+    container.innerHTML = "";
+
+    let shuffled = shuffle([...questions[currentIndex].words]);
+
+    shuffled.forEach(word => {
+        let div = document.createElement("div");
+        div.className = "word";
+        div.innerText = word;
+        div.draggable = true;
+        div.ondragstart = drag;
+        container.appendChild(div);
+    });
+}
+
+function allowDrop(ev) {
+    ev.preventDefault();
+}
+
+function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.innerText);
+    ev.target.style.display = "none";
+}
+
+function drop(ev) {
+    ev.preventDefault();
+    let data = ev.dataTransfer.getData("text");
+    let textarea = document.getElementById("answer");
+    textarea.value += (textarea.value ? " " : "") + data;
+}
+
+function checkAnswer() {
+    let userAnswer = document.getElementById("answer").value.trim();
+    let correctAnswer = questions[currentIndex].answer;
+
+    if (userAnswer === correctAnswer) {
+        document.getElementById("feedback").innerHTML = "Hebat jawaban anda benar";
+    } else {
+        document.getElementById("feedback").innerHTML = "Ma’af jawaban anda salah, ulangi lagi";
+    }
+}
+
+function resetQuestion() {
+    loadQuestion();
+}
+
+function nextQuestion() {
+    if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        loadQuestion();
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
